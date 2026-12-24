@@ -28,7 +28,7 @@ jobs:
       - name: Сборка onedir
         run: >
           pyinstaller --noconfirm --clean --onedir --noupx --windowed
-          --name 3021_Monitor --icon 3021.ico
+          --name 3021_Monitor --icon "${{ github.workspace }}/3021.ico"
           --add-data "${{ github.workspace }}\3021.ico;."
           --distpath dist_onedir --workpath build_onedir
           --specpath spec_onedir
@@ -37,7 +37,7 @@ jobs:
       - name: Сборка onefile
         run: >
           pyinstaller --noconfirm --clean --onefile --noupx --windowed
-          --name 3021_Monitor --icon 3021.ico
+          --name 3021_Monitor --icon "${{ github.workspace }}/3021.ico"
           --add-data "${{ github.workspace }}\3021.ico;."
           --distpath dist_onefile --workpath build_onefile
           --specpath spec_onefile
