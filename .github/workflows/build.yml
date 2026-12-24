@@ -1,0 +1,75 @@
+
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Установка зависимостей
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyserial pyinstaller==6.22.3
+
+      - name: Сборка onedir
+        run: >
+          pyinstaller --noconfirm --clean --onedir --noupx --windowed
+          --name 3021_Monitor --icon 3021.ico
+          --add-data "3021.ico;."
+          --distpath dist_onedir --workpath build_onedir
+          --specpath spec_onedir
+          3021_Monitor.py
+
+      - name: Сборка onefile
+        run: >
+          pyinstaller --noconfirm --clean --onefile --noupx --windowed
+          --name 3021_Monitor --icon 3021.ico
+          --add-data "3021.ico;."
+          --distpath dist_onefile --workpath build_onefile
+          --specpath spec_onefile
+          3021_Monitor.py
+
+      - name: Упаковка и SHA256
+        shell: pwsh
+        run: |
+          $ver = $env:GITHUB_REF_NAME
+
+          Compress-Archive -Path "dist_onedir\3021_Monitor" -DestinationPath "3021_Monitor_${ver}_win64_onedir.zip" -Force
+
+          Compress-Archive -Path "dist_onefile\3021_Monitor.exe" -DestinationPath "3021_Monitor_${ver}_win64_onefile.zip" -Force
+
+          $hashes = Get-FileHash -Path "*.zip" -Algorithm SHA256
+
+          $md = "## SHA256`n`n| Файл | SHA256 |`n|---|---|`n"
+
+          foreach ($item in $hashes) {
+            $md += "| " + (Split-Path $item.Path -Leaf) + " | " + $item.Hash + " |`n"
+          }
+
+          $md | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Сохранение архивов
+        uses: actions/upload-artifact@v7
+        with:
+          name: 3021_Monitor_${{ github.ref_name }}_win64
+          path: "*.zip"
+
+      - name: Прикрепить архивы к релизу
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: "*.zip"
