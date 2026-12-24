@@ -61,7 +61,8 @@ DISPLAY_NAMES = {"Kt": "Кт", "Kn": "Кн"}
 
 # Строки обмена RX/TX и ошибки опроса на экране не показываются (в окне журнала только события);
 # при включённой галочке «Записать лог» в файл пишется всё.
-TRACE_PREFIXES = ("FT1.2 TX:", "FT1.2 RX:", "Modbus TX:", "Modbus RX:", "Ошибка опроса")
+TRACE_PREFIXES = ("FT1.2 TX:", "FT1.2 RX:", "Modbus TX:", "Modbus RX:", "Ошибка опроса",
+                   "FT1.2: нет ответа от прибора.", "Modbus: нет ответа от прибора.")
 
 # Максимум строк в журнале; старые удаляются сверху.
 LOG_MAX_LINES = 2000
@@ -547,7 +548,7 @@ class SerialTransport:
                             data.extend(self.port.read(self.port.in_waiting))
                         break
             if not data:
-                raise TimeoutError("Нет ответа от прибора.")
+                raise TimeoutError("нет ответа от прибора.")
             if self.logger:
                 note = describe_modbus_rx(request, data)
                 self.logger(f"Modbus RX: {bytes(data).hex(' ').upper()}" + (f" {note}" if note else ""))
@@ -761,7 +762,7 @@ class FT12Client:
                     if self.logger:
                         self.logger(f"FT1.2: кадр отброшен — {exc} Поиск следующего стартового байта.")
                     continue
-            raise TimeoutError("Нет ответа FT1.2 (корректный кадр не получен).")
+            raise TimeoutError("нет ответа от прибора.")
         finally:
             port.timeout = old_timeout
 
@@ -1555,7 +1556,7 @@ class MonitorApp:
             for line in ft_log_buffer:
                 self._log_any_thread(line)
             if not scanning:
-                self._log_any_thread(f"FT1.2 Не ответил: {ft_error_text}")
+                self._log_any_thread(f"FT1.2: {ft_error_text}")
             self.transport.close(signal=False)
 
         if stop_event.is_set():
@@ -1870,12 +1871,12 @@ class MonitorApp:
             if res["ok"]:
                 self._apply_connected(res)
             elif not scanning:
-                self._set_status("Подключение не удалось.")
+                self._set_status("Не удалось подключиться.")
                 self.root.title("3021 Монитор - не подключен.")
-                self.log(f"Modbus RTU не ответил: {res['mb_error']}")
+                self.log(f"Modbus: {res['mb_error']}")
                 self._msg_box(
                     "error", "Нет связи",
-                    f"Не удалось подключиться ни по FT1.2, ни по Modbus RTU.\n\n"
+                    f"Не удалось подключиться.\n\n"
                     f"FT1.2: {res['ft_error']}\nModbus: {res['mb_error']}",
                 )
 
