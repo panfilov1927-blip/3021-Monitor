@@ -1,0 +1,33 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Виртуальное окружение
+venv/
+.venv/
+env/
+ENV/
+
+# PyInstaller: локальная сборка
+build/
+dist/
+build_onedir/
+build_onefile/
+dist_onedir/
+dist_onefile/
+
+# Временные файлы PyInstaller
+spec_onedir/
+spec_onefile/
+ /3021 Monitor.spec
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.bak
+
+# Архивы локальной сборки
+3021_Monitor_*_win64_*.zip
