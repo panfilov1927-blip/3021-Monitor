@@ -23,7 +23,7 @@ jobs:
       - name: Установка зависимостей
         run: |
           python -m pip install --upgrade pip
-          pip install pyserial pyinstaller==6.22.3
+          pip install pyserial==3.5 pyinstaller==6.22.3
 
       - name: Сборка onedir
         run: >
@@ -48,9 +48,13 @@ jobs:
         run: |
           $ver = $env:GITHUB_REF_NAME
 
-          Compress-Archive -Path "dist_onedir\3021_Monitor" -DestinationPath "3021_Monitor_${ver}_win64_onedir.zip" -Force
+          Copy-Item "pyserial-LICENSE.txt" "dist_onedir\pyserial-LICENSE.txt"
+          
+          Copy-Item "pyserial-LICENSE.txt" "dist_onefile\pyserial-LICENSE.txt"
+          
+          Compress-Archive -Path "dist_onedir\3021_Monitor","dist_onedir\pyserial-LICENSE.txt" -DestinationPath "3021_Monitor_${ver}_win64_onedir.zip" -Force
 
-          Compress-Archive -Path "dist_onefile\3021_Monitor.exe" -DestinationPath "3021_Monitor_${ver}_win64_onefile.zip" -Force
+          Compress-Archive -Path "dist_onefile\3021_Monitor.exe","dist_onefile\pyserial-LICENSE.txt" -DestinationPath "3021_Monitor_${ver}_win64_onefile.zip" -Force
 
           $hashes = Get-FileHash -Path "*.zip" -Algorithm SHA256
 
