@@ -1,4 +1,3 @@
-
 # Python
 __pycache__/
 *.py[cod]
@@ -22,9 +21,10 @@ dist_onefile/
 # Временные файлы PyInstaller
 spec_onedir/
 spec_onefile/
- /3021 Monitor.spec
+*.spec
 
-# Логи и временные файлы
+# Логи программы и временные файлы
+logs/
 *.log
 *.tmp
 *.bak
